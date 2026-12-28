@@ -18,6 +18,8 @@ Give it one goal. [TypeSafe's Jev](https://docs.typesafe.ai/introduction) picks 
 
 ## The action space
 
+The default decision model is `jev-1.16.0`; `TYPESAFE_MODEL` overrides it.
+
 Every observation produces a new element table:
 
 ```text
