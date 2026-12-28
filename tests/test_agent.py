@@ -74,8 +74,13 @@ def test_one_index_per_node_with_operation_specific_targets():
     assert "WAIT" in controls
 
 
-def test_all_heads_are_one_request_and_only_matching_head_executes(monkeypatch):
+@pytest.mark.parametrize("configured, expected", [(None, "jev-1.16.0"), ("jev-latest", "jev-latest")])
+def test_all_heads_are_one_request_and_only_matching_head_executes(monkeypatch, configured, expected):
     calls = []
+    if configured is None:
+        monkeypatch.delenv("TYPESAFE_MODEL", raising=False)
+    else:
+        monkeypatch.setenv("TYPESAFE_MODEL", configured)
 
     def post(_url, _key, body):
         calls.append(body)
@@ -92,6 +97,7 @@ def test_all_heads_are_one_request_and_only_matching_head_executes(monkeypatch):
     monkeypatch.setattr(model, "post_json", post)
     d = model.choose(page(), "Find a book", [])
     assert len(calls) == 1
+    assert calls[0]["model"] == expected
     assert d["operation"] == "TYPE_TEXT" and d["target"] == "1" and d["choice"] == "e1"
     assert set(calls[0]["questions"]) == {"operation", "click_target", "type_text_target"}
 
